@@ -101,6 +101,11 @@
   .proj .stack{font-family:var(--mono);font-size:.7rem;color:var(--faint);letter-spacing:.03em;margin-top:.18rem}
   .proj p{margin:.4rem 0 0;color:var(--muted);font-size:.9rem;max-width:42em}
   .proj .extra{color:var(--faint);font-size:.86rem}
+  .morehead{font-family:var(--mono);font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:1.4rem 0 .2rem;padding-top:1rem;border-top:1px dotted var(--rule)}
+  .proj.more{padding:.6rem 0}
+  .proj.more .name{font-size:.9rem}
+  .proj.more .stack{font-size:.66rem}
+  .proj.more p{font-size:.84rem;margin-top:.2rem}
 
   .skillrow{display:grid;grid-template-columns:6rem 1fr;gap:.4rem 1rem;font-size:.92rem;margin-bottom:.5rem}
   .skillrow:last-child{margin-bottom:0}
@@ -152,6 +157,8 @@
   <section><div class="label">education</div><div class="body" id="education"></div></section>
   <section><div class="label">work</div><div class="body" id="work"></div></section>
   <section><div class="label">things i made</div><div class="body" id="projects"></div></section>
+  <section><div class="label">labs</div><div class="body" id="labs"></div></section>
+  <section><div class="label">earlier</div><div class="body" id="earlier"></div></section>
   <section><div class="label">toolbox</div><div class="body" id="skills"></div></section>
   <section><div class="label">elsewhere</div><div class="body" id="links"></div></section>
 
@@ -234,13 +241,55 @@
   }).join("");
 
   /* --- projects --- */
-  $("projects").innerHTML = S.projects.map(function(p){
+  var projectHtml = S.projects.map(function(p){
     return '<a class="proj" href="' + p.href + '" target="_blank" rel="noopener">' +
       '<div class="head"><span class="name">' + esc(p.name) + '</span><span class="arrow">\u2197</span></div>' +
       '<div class="stack">' + esc(p.stack) + '</div>' +
       '<p>' + esc(p.blurb) + (p.extra ? ' <span class="extra">' + esc(p.extra) + '</span>' : '') + '</p>' +
       '</a>';
   }).join("");
+
+  if (S.earlierProjects && S.earlierProjects.length) {
+    projectHtml += '<div class="morehead">earlier builds</div>';
+    projectHtml += S.earlierProjects.map(function(p){
+      return '<a class="proj more" href="' + p.href + '" target="_blank" rel="noopener">' +
+        '<div class="head"><span class="name">' + esc(p.name) + '</span><span class="arrow">\u2197</span></div>' +
+        '<div class="stack">' + esc(p.stack) + '</div>' +
+        '<p>' + esc(p.blurb) + '</p>' +
+        '</a>';
+    }).join("");
+  }
+  $("projects").innerHTML = projectHtml;
+
+  /* --- labs --- */
+  if (S.labs) {
+    $("labs").innerHTML = S.labs.map(function(l){
+      var pts = (l.points || []).map(function(p){ return '<li>' + esc(p) + '</li>'; }).join("");
+      return '<div class="job">' +
+        '<div class="top"><div>' +
+          '<h3>' + esc(l.course) + '</h3>' +
+          '<div class="where">' + esc(l.school) + '</div>' +
+        '</div><div class="when">' + esc(l.when) + '</div></div>' +
+        '<ul class="pts">' + pts + '</ul></div>';
+    }).join("");
+  }
+
+  /* --- earlier --- */
+  if (S.earlier) {
+    var earlierHtml = S.earlier.map(function(j){
+      var pts = (j.points || []).map(function(p){ return '<li>' + esc(p) + '</li>'; }).join("");
+      return '<div class="job">' +
+        '<div class="top"><div>' +
+          '<h3>' + esc(j.role) + '</h3>' +
+          '<div class="where">' + esc(j.org) + (j.where ? ' \u00b7 ' + esc(j.where) : '') + '</div>' +
+        '</div><div class="when">' + esc(j.when) + '</div></div>' +
+        '<ul class="pts">' + pts + '</ul></div>';
+    }).join("");
+    if (S.awards && S.awards.length) {
+      earlierHtml += '<p class="course"><strong>Awards:</strong> ' + S.awards.map(esc).join(' \u00b7 ') + '</p>';
+    }
+    $("earlier").innerHTML = earlierHtml;
+  }
 
   /* --- skills --- */
   $("skills").innerHTML = S.skills.map(function(g){

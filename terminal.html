@@ -109,7 +109,7 @@
 
   /* ---------- derive from content.js ---------- */
   var projects = {};
-  (S.projects || []).forEach(function(p){
+  (S.projects || []).concat(S.earlierProjects || []).forEach(function(p){
     projects[p.slug] = {
       name: p.name, stack: p.stack, href: p.href,
       blurb: p.blurb + (p.extra ? '\n' + p.extra : '')
@@ -124,6 +124,19 @@
     (e.notes || []).forEach(function(n){ files['now.txt'] += '\n  ' + n; });
   });
   files['about.txt'] = (S.about || []).join('\n\n');
+  files['labs.txt'] = (S.labs || []).map(function(l){
+    var body = l.course + ' (' + l.when + ')\n' + l.school;
+    (l.points || []).forEach(function(p){ body += '\n  ' + p; });
+    return body;
+  }).join('\n\n');
+  files['earlier.txt'] = (S.earlier || []).map(function(j){
+    var body = j.role + '  ' + j.org + (j.where ? ' \u00b7 ' + j.where : '') + '  ' + j.when;
+    (j.points || []).forEach(function(p){ body += '\n  ' + p; });
+    return body;
+  }).join('\n\n');
+  if (S.awards && S.awards.length) {
+    files['earlier.txt'] += '\n\nAwards\n  ' + S.awards.join('\n  ');
+  }
   files['skills.txt'] = (S.skills || []).map(function(g){
     return pad(g.k, 11) + g.v.join(', ');
   }).join('\n');
@@ -144,10 +157,12 @@
     emit('<span class="hdr">Available commands</span>');
     [
       ['whoami', 'Who is this'],
-      ['cat &lt;file&gt;', 'now.txt, about.txt, skills.txt, contact.txt'],
+      ['cat &lt;file&gt;', 'now.txt, about.txt, labs.txt, earlier.txt, skills.txt, contact.txt'],
       ['ls', 'Everything in ~'],
       ['open &lt;project&gt;', Object.keys(projects).join(', ')],
       ['work', 'Where the time went'],
+      ['labs', 'Course labs and hardware work'],
+      ['earlier', 'Older roles and awards'],
       ['contact', 'How to reach me'],
       ['resume', 'Grab the PDF'],
       ['quiet', 'Read the plain version'],
@@ -173,6 +188,26 @@
         emit('<span class="k">' + esc(j.role) + '</span>  <span class="d">' + esc(j.org) + ' \u00b7 ' + esc(j.where) + '</span>  <span class="w">' + esc(j.when) + '</span>');
         j.points.forEach(function(p){ text('  ' + p); });
       });
+    },
+    labs: function(){
+      (S.labs || []).forEach(function(l, i){
+        if (i) gap();
+        emit('<span class="k">' + esc(l.course) + '</span>  <span class="w">' + esc(l.when) + '</span>');
+        emit('<span class="d">' + esc(l.school) + '</span>');
+        (l.points || []).forEach(function(p){ text('  ' + p); });
+      });
+    },
+    earlier: function(){
+      (S.earlier || []).forEach(function(j, i){
+        if (i) gap();
+        emit('<span class="k">' + esc(j.role) + '</span>  <span class="d">' + esc(j.org) + (j.where ? ' \u00b7 ' + esc(j.where) : '') + '</span>  <span class="w">' + esc(j.when) + '</span>');
+        (j.points || []).forEach(function(p){ text('  ' + p); });
+      });
+      if (S.awards && S.awards.length) {
+        gap();
+        emit('<span class="hdr">Awards</span>');
+        S.awards.forEach(function(a){ text('  ' + a); });
+      }
     },
     contact: function(){
       link('Email    ', 'mailto:' + S.email);
